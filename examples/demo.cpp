@@ -178,7 +178,6 @@ int main(int argc, char *argv[])
       pose_estimator.estimate(inputImage);
 
       std::vector<ohp::Pose> poses = pose_estimator.getPoses();
-      const int nb_persons = static_cast<int>(poses.size());
 
       cv::Mat display = pose_estimator.getRenderOutput();
 

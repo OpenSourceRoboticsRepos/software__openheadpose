@@ -41,8 +41,8 @@ Pose(const std::vector<float>& keypoints,
      op::PoseModel poseModel,
      int x, int y, int w, int h,
      double yaw, double pitch, double roll):
-  m_keypoints(keypoints),
   m_poseModel(poseModel),
+  m_keypoints(keypoints),
   m_headX(x), m_headY(y), m_headWidth(w), m_headHeight(h),
   m_yaw(yaw), m_pitch(pitch), m_roll(roll)
 {

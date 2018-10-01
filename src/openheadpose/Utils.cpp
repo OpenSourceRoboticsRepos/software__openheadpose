@@ -92,7 +92,12 @@ draw_head_pose(cv::Mat& display,
   draw_head_pose(display,
                  pose.yaw(), pose.pitch(), pose.roll(),
                  pose.headX(), pose.headY(),
+<<<<<<< HEAD
                  pose.headWidth(), pose.headHeight());
+=======
+                 pose.headWidth(), pose.headHeight(),
+                 size0);
+>>>>>>> check-before-crop
 }
 
 void
@@ -162,12 +167,20 @@ draw_pose(cv::Mat& image,
   const size_t nb_parts = kpts.size()/3;
   const cv::Scalar color = ohp::getColor(index);
 
+<<<<<<< HEAD
   for(int p=0 ; p<nb_parts ; ++p)
+=======
+  for(size_t p=0 ; p<nb_parts ; ++p)
+>>>>>>> check-before-crop
     {
       int x = static_cast<int>(kpts[3*p]);
       int y = static_cast<int>(kpts[3*p+1]);
       float c = kpts[3*p+2];
+<<<<<<< HEAD
       if(c>1e-3)
+=======
+      if(c>static_cast<float>(1e-3))
+>>>>>>> check-before-crop
         cv::circle(image, cv::Point(x, y),
                    image.cols/ratio, color, -1);
     }
@@ -203,7 +216,13 @@ getColor(int i)
   size_t r = i/4;
   size_t g = (i/2) % 2;
   size_t b = (i % 2);
+<<<<<<< HEAD
   return 255*cv::Scalar(r, g, b);
+=======
+  return 255*cv::Scalar(static_cast<double>(r),
+                        static_cast<double>(g),
+                        static_cast<double>(b));
+>>>>>>> check-before-crop
 }
 
 } // namespace ohp

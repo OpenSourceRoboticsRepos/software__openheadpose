@@ -223,12 +223,34 @@ estimate(const cv::Mat& image)
           float nose[] = { poseKeypoints.at(p*nb_maps + 3*nose_idx),
                            poseKeypoints.at(p*nb_maps + 3*nose_idx + 1),
                            poseKeypoints.at(p*nb_maps + 3*nose_idx + 2) };
+
           float leye[] = { poseKeypoints.at(p*nb_maps + 3*leye_idx),
                            poseKeypoints.at(p*nb_maps + 3*leye_idx + 1),
                            poseKeypoints.at(p*nb_maps + 3*leye_idx + 2) };
           float reye[] = { poseKeypoints.at(p*nb_maps + 3*reye_idx),
                            poseKeypoints.at(p*nb_maps + 3*reye_idx + 1),
                            poseKeypoints.at(p*nb_maps + 3*reye_idx + 2) };
+
+          // Nose not visible
+          if(nose[2] < 0.1) continue;
+
+          // Neither of the eyes visible
+          if(leye[2] < 0.1 && reye[2] < 0.1) continue;
+
+          // std::cout << "nose " << nose[0] << " "
+          //           << nose[1] << " "
+          //           << nose[2] << " "
+          //           << std::endl;
+
+          // std::cout << "leye " << leye[0] << " "
+          //           << leye[1] << " "
+          //           << leye[2] << " "
+          //           << std::endl;
+
+          // std::cout << "reye " << reye[0] << " "
+          //           << reye[1] << " "
+          //           << reye[2] << " "
+          //           << std::endl;
 
           // BodyPose bp(poseModel, poseKeypoints.getConstPtr() + p*nb_maps);
           // std::cout << bp << std::endl;
@@ -238,22 +260,25 @@ estimate(const cv::Mat& image)
           //     keypoints.push_back(poseKeypoints.at(p*nb_maps + i));
 
           // calculate the base distance (nose to one eye)
-          float base_d = 3;
-          float base_ratio = 3;
+          float base_d = 3.0f;
+          float base_ratio = 3.0f;
 
           if(leye[2]<0.1 && reye[2]>=0.1)
             {
-              base_d = abs(round(reye[1]) - round(nose[1]));
+              base_d = std::abs(round(reye[1]) - round(nose[1]));
             }
           else if(reye[2]<0.1 && leye[2]>=0.1)
             {
-              base_d = abs(round(leye[1]) - round(nose[1]));
+              base_d = std::abs(round(leye[1]) - round(nose[1]));
             }
           else
             {
               base_d = std::max(abs(round(leye[1]) - round(nose[1])),
                                 abs(round(reye[1]) - round(nose[1])));
             }
+
+          // std::cout << "base_d " << base_d << std::endl;
+          // std::cout << "base_ratio*base_d " << base_ratio*base_d << std::endl;
 
           // obtain cropping coordinates
           int crop_x_min = round(nose[0]) - base_ratio*base_d;
@@ -265,13 +290,12 @@ estimate(const cv::Mat& image)
           int crop_y_max = round(nose[1]) + base_ratio*base_d;
           crop_y_max = std::min(image.rows, crop_y_max);
 
-
           // std::cout << "map_cvarr_org_size.rows " << map_cvarr_org_size.rows << std::endl;
           // std::cout << "map_cvarr_org_size.cols " << map_cvarr_org_size.cols << std::endl;
-          // std::cout << "crop_y_min " << crop_y_min << std::endl;
-          // std::cout << "crop_y_max " << crop_y_max << std::endl;
-          // std::cout << "crop_x_min " << crop_x_min << std::endl;
-          // std::cout << "crop_x_max " << crop_x_max << std::endl;
+          // std::cout << "crop_y_min " << crop_y_min
+          //           << " crop_y_max " << crop_y_max
+          //           << " crop_x_min " << crop_x_min
+          //           << " crop_x_max " << crop_x_max << std::endl;
 
           if(crop_x_min >= crop_x_max || crop_y_min >= crop_y_max)
             {
@@ -281,7 +305,6 @@ estimate(const cv::Mat& image)
           cv::Mat map_cvarr_cropped_net1 =
             map_cvarr_org_size(cv::Range(crop_y_min, crop_y_max),
                                cv::Range(crop_x_min, crop_x_max));  // cropping (y,x)
-
           if(((crop_x_max - crop_x_min) > 10) &&
              ((crop_y_max - crop_y_min) > 10))
             {
@@ -310,6 +333,7 @@ estimate(const cv::Mat& image)
                                            (float)map_cvarr_cropped_net1.rows,
                                            (float)nose[0],
                                            (float)nose[1]};
+
               int x0 = std::max((int)(norm_info_facebox[2] -
                                       output_coords[0]*norm_info_facebox[0]),
                                 0);
@@ -324,6 +348,16 @@ estimate(const cv::Mat& image)
                                       output_coords[3]*norm_info_facebox[1]),
                                 map_cvarr_org_size.size().height);
 
+
+              // To avoid any issue with cropping, check again
+              if(x0>=x1 || x0>=map_cvarr_org_size.size().width ||
+                 y0>=y1 || y0>=map_cvarr_org_size.size().height)
+                {
+                  std::cout << "[PoseEstimator] Need to skip this box:"
+                            << " x0 " << x0 << " x1 " << x1
+                            << " y0 " << y0 << " y1 " << y1 << std::endl;
+                  continue;
+                }
 
               // cropping (y,x)
               cv::Mat map_cvarr_cropped_net2 =

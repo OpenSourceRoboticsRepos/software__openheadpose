@@ -32,9 +32,13 @@
 # ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 # POSSIBILITY OF SUCH DAMAGE.
 
+CMAKE_MINIMUM_REQUIRED(VERSION 3.0)
+
 PROJECT(openheadpose)
 
-CMAKE_MINIMUM_REQUIRED(VERSION 3.0)
+SET(CMAKE_CXX_FLAGS
+  "-ansi -Wall -Wextra -pedantic -Wdouble-promotion -Wunsafe-loop-optimizations -Wconversion -Wshadow"
+  )
 
 ADD_DEFINITIONS(-std=c++11)
 SET(BUILD_SHARED_LIBS TRUE)

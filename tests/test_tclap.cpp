@@ -88,13 +88,13 @@ int main(int argc, char* argv[])
 
   std::cout << "gpu " << gpu << std::endl;
 
-  for(int i=0 ; i<options.size() ; ++i)
+  for(size_t i=0 ; i<options.size() ; ++i)
     std::cout << "Option " << options[i] << std::endl;
 
-
-  for(int i=0 ; i<names.size() ; ++i)
+  for(size_t i=0 ; i<names.size() ; ++i)
     std::cout << "File " << names[i] << std::endl;
 
+  std::cout << "ok" << std::endl;
 
   return 0;
 

@@ -96,7 +96,8 @@ void test_assignment_keypoints()
   const int nb_parts = static_cast<int>(op::getPoseNumberBodyParts(model));
 
   std::vector<float> keypoints;
-  for(int i=0 ; i<3*nb_parts ; ++i) keypoints.push_back(i);
+  for(int i=0 ; i<3*nb_parts ; ++i)
+    keypoints.push_back(static_cast<float>(i));
 
   {
     ohp::Pose pose(keypoints, model);

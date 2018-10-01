@@ -129,7 +129,7 @@ get_time_now_ns()
 {
   timeval now;
   gettimeofday(&now, 0);
-  double ts = 1000000000*now.tv_sec + 1000*now.tv_usec;
+  time_t ts = 1000000000*now.tv_sec + 1000*now.tv_usec;
   return ts;
 }
 
