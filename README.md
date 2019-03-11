@@ -68,9 +68,9 @@ title={Leveraging Convolutional Pose Machines for Fast and Accurate Head Pose Es
 year={2018},
 volume={},
 number={},
-pages={},
+pages={1089-1094},
 keywords={},
-doi={},
-ISSN={},
-month={Sept},}
+doi={10.1109/IROS.2018.8594223},
+ISSN={2153-0866},
+month={Oct},}
 ```
