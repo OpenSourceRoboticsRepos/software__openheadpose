@@ -42,19 +42,19 @@ namespace ohp {
 
 PoseEstimator::
 PoseEstimator(const Config& config):
-  scaleAndSizeExtractor(op::flagsToPoint(config.netInputSize, "-1x368"),
-                        op::flagsToPoint(config.outputSize, "-1x-1"),
+  scaleAndSizeExtractor(op::flagsToPoint(op::String(config.netInputSize), "-1x368"),
+                        op::flagsToPoint(op::String(config.outputSize), "-1x-1"),
                         config.scale_number,
                         config.scale_gap),
-  cvMatToOpInput{op::flagsToPoseModel(config.poseModel)},
+  cvMatToOpInput{op::flagsToPoseModel(op::String(config.poseModel))},
   isInitialized(false),
   m_drawOpenPose(config.drawOpenPose),
   m_drawHeadPose(config.drawHeadPose)
 {
   op::Point<int> netInputSize =
-    op::flagsToPoint(config.netInputSize, "-1x368");
+    op::flagsToPoint(op::String(config.netInputSize), "-1x368");
 
-  poseModel = op::flagsToPoseModel(config.poseModel);
+  poseModel = op::flagsToPoseModel(op::String(config.poseModel));
 
   if(poseModel!=op::PoseModel::COCO_18 && poseModel!=op::PoseModel::BODY_25)
     throw std::runtime_error("Only COCO_18 (COCO) and BODY_25 is handled");
@@ -126,11 +126,13 @@ estimate(const cv::Mat& image)
            scaleInputToOutput,
            outputResolution) = scaleAndSizeExtractor.extract(imageSize);
 
-  const auto netInputArray = cvMatToOpInput.createArray(image,
+  const op::Matrix imageToProcess = OP_CV2OPCONSTMAT(image);
+
+  const auto netInputArray = cvMatToOpInput.createArray(imageToProcess,
                                                         scaleInputToNetInputs,
                                                         netInputSizes);
 
-  auto outputArray = cvMatToOpOutput.createArray(image,
+  auto outputArray = cvMatToOpOutput.createArray(imageToProcess,
                                                  scaleInputToOutput,
                                                  outputResolution);
 
@@ -149,6 +151,7 @@ estimate(const cv::Mat& image)
 
   outputImage = opOutputToCvMat.formatToCvMat(outputArray);
 
+  renderedImage = OP_OP2CVCONSTMAT(outputImage);
 
   // Head pose estimation
   const float* map_ptr = poseExtractorPtr->getHeatMapCpuConstPtr();
@@ -427,7 +430,7 @@ estimate(const cv::Mat& image)
 
       if(m_drawHeadPose)
         for(size_t i=0 ; i<m_poses.size() ; ++i)
-          ohp::draw_head_pose(outputImage, m_poses[i]);
+          ohp::draw_head_pose(renderedImage, m_poses[i]);
 
     }
 }

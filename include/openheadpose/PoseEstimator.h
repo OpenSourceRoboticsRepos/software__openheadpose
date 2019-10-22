@@ -49,6 +49,8 @@
 #include "openheadpose/FaceRegressor.h"
 #include "openheadpose/HeadPoseEstimator.h"
 
+#include "opencv2/opencv.hpp"
+
 namespace ohp {
 
 /**
@@ -66,7 +68,7 @@ public:
    */
   void estimate(const cv::Mat& image);
 
-  inline const cv::Mat& getRenderOutput() const { return outputImage; }
+  inline const cv::Mat& getRenderOutput() const { return renderedImage; }
 
   inline std::vector<Pose> getPoses() const { return m_poses; }
 
@@ -82,7 +84,8 @@ protected:
 
   op::PoseModel poseModel;
   bool isInitialized;
-  cv::Mat outputImage; // Image for display
+  op::Matrix outputImage;
+  cv::Mat renderedImage; // Image for display
 
   bool m_drawOpenPose; // Whether to draw limbs on outputImage
   bool m_drawHeadPose; // Whether to draw head pose on outputImage
