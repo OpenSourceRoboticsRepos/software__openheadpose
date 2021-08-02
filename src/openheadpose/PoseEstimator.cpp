@@ -43,6 +43,7 @@ namespace ohp {
 PoseEstimator::
 PoseEstimator(const Config& config):
   scaleAndSizeExtractor(op::flagsToPoint(op::String(config.netInputSize), "-1x368"),
+                        0.0f,
                         op::flagsToPoint(op::String(config.outputSize), "-1x-1"),
                         config.scale_number,
                         config.scale_gap),
